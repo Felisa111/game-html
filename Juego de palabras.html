@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Eliminación de Palabras</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Comic Sans MS, sans-serif;
+}
+body {
+  background-color: #fef8e8;
+  padding: 20px;
+}
+h2 {
+  text-align: center;
+  color: #ff6b6b;
+  font-size: 28px;
+  margin-bottom: 30px;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.item {
+  padding: 14px 8px;
+  border-radius: 20px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  color: #000000;
+  box-shadow: 0 3px 6px #ccc;
+  user-select: none;
+  transition: 0.3s;
+}
+.item:hover {
+  transform: scale(1.08);
+}
+.item.active {
+  border: 3px solid #ff3838;
+}
+.item.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 消除提示弹窗 */
+.tip-box{
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 26px;
+  font-weight: bold;
+  padding: 15px 40px;
+  border-radius: 30px;
+  display: none;
+  z-index: 999;
+}
+</style>
+</head>
+<body>
+
+<h2>🎮 Juego de Eliminación 🎮</h2>
+<div class="container" id="game"></div>
+
+<!-- 分类提示弹窗 -->
+<div class="tip-box" id="tipBox"></div>
+
+<script>
+// 四大分类西语名称
+const categoryName = {
+  1: "Localización",
+  2: "Adjetivos",
+  3: "Actividades",
+  4: "Lugares de Interés"
+};
+
+// 单词列表 每类都是偶数个，不会剩单个
+const wordList = [
+  // 1 Localización
+  {text:"está en el centro de la ciudad", category:1},
+  {text:"está en las afueras de la ciudad", category:1},
+
+  // 2 形容词
+  {text:"moderno", category:2},
+  {text:"famoso", category:2},
+  {text:"tecnológico", category:2},
+  {text:"animado", category:2},
+  {text:"tradicional", category:2},
+  {text:"bonito", category:2},
+
+  // 3 活动描述
+  {text:"tomar café", category:3},
+  {text:"sacar fotos", category:3},
+  {text:"disfrutar del paisaje", category:3},
+  {text:"pasear", category:3},
+  {text:"probar la comida tradicional", category:3},
+  {text:"visitar", category:3},
+
+  // 4 景点描述
+  {text:"la Torre de Perla Oriental", category:4},
+  {text:"el Bund", category:4},
+  {text:"el Disney", category:4},
+  {text:"el Yuanxiang Lago", category:4},
+  {text:"la Calle Antigua de Zhouqiao", category:4},
+  {text:"el parque", category:4}
+];
+
+// 全部换成浅色淡雅底色（浅色系、不刺眼、看不出分类区别）
+const colors = [
+  '#e8f4fd',
+  '#f0edfb',
+  '#e6faf2',
+  '#feeef2',
+  '#fff6e6',
+  '#fff0e8',
+  '#e5f8f5',
+  '#f3f0ff'
+];
+
+// 打乱单词
+let words = [...wordList];
+words.sort(() => Math.random() - 0.5);
+
+const game = document.getElementById('game');
+const tipBox = document.getElementById('tipBox');
+let selectedWords = [];
+
+// 生成单词方块
+words.forEach(word => {
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.textContent = word.text;
+  div.dataset.category = word.category;
+  // 随机分配浅色底
+  div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+  div.onclick = function(){
+    if(selectedWords.length >= 2) return;
+    if(this.classList.contains('active') || this.classList.contains('hide')) return;
+
+    this.classList.add('active');
+    selectedWords.push(this);
+
+    if(selectedWords.length === 2){
+      let a = selectedWords[0];
+      let b = selectedWords[1];
+      setTimeout(()=>{
+        if(a.dataset.category === b.dataset.category){
+          // 同分类：消除 + 弹出分类名称
+          a.classList.add('hide');
+          b.classList.add('hide');
+          let cata = a.dataset.category;
+          tipBox.innerText = categoryName[cata];
+          tipBox.style.display = 'block';
+          setTimeout(()=>{
+            tipBox.style.display = 'none';
+          }, 1200);
+        }else{
+          // 不同分类：取消选中
+          a.classList.remove('active');
+          b.classList.remove('active');
+        }
+        selectedWords = [];
+      }, 400);
+    }
+  };
+
+  game.appendChild(div);
+});
+</script>
+</body>
+</html>
